@@ -1,59 +1,94 @@
 # Calcula
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.13.
+Calculadora e conversores em uma única aplicação web, com histórico persistente e interface em tons de azul.
 
-## Development server
+**Acesse online:** [https://calcula.sofiavcav.dev/](https://calcula.sofiavcav.dev/)
 
-To start a local development server, run:
+## Funcionalidades
 
-```bash
-ng serve
-```
+### Calculadora
+- Calculadora padrão com teclado numérico
+- Histórico de operações (até 50 itens, salvos no navegador)
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+### Medidas
+- Conversão entre mm, cm, m, km, ml e l na mesma lista
+- Conversão entre categorias (ex.: metro ↔ litro, via equivalência cúbica)
+- Conversão em tempo real e histórico clicável para restaurar valores
 
-## Code scaffolding
+### Porcentagem
+- Frase editável: *“O valor X de Y unidades equivale a Z%”*
+- Configuração de prioridade por campo (o que recalcular ao editar cada valor)
+- Histórico com restauração ao clicar
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### Unidades visuais
+- Conversão entre px, cm, mm, polegadas, pt, rem, em e dp (Android)
+- Configuração de DPI e fonte base para REM/EM
+- Atalhos de DPI (web, impressão, Retina, alta qualidade)
 
-```bash
-ng generate component component-name
-```
+### Bases numéricas
+- Base de origem configurável (2 a 36)
+- Atalhos para bases clássicas: binário, octal, decimal e hexadecimal
+- Resultados personalizáveis (adicionar ou remover bases)
+- Conversão automática do valor ao trocar a base de origem
+- Validação visual da base de origem
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Tecnologias
 
-```bash
-ng generate --help
-```
+- [Angular](https://angular.dev/) 21
+- TypeScript
+- SCSS
+- `localStorage` para persistência do histórico
 
-## Building
+## Pré-requisitos
 
-To build the project run:
+- [Node.js](https://nodejs.org/) (LTS recomendado)
+- npm
 
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+## Instalação e execução local
 
 ```bash
-ng e2e
+git clone <url-do-repositorio>
+cd calcula
+npm install
+npm start
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Abra [http://localhost:4200/](http://localhost:4200/). A aplicação recarrega automaticamente ao alterar os arquivos.
 
-## Additional Resources
+## Scripts
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+| Comando        | Descrição                          |
+|----------------|------------------------------------|
+| `npm start`    | Servidor de desenvolvimento        |
+| `npm run build`| Build de produção em `dist/`       |
+| `npm test`     | Testes unitários (Vitest)          |
+
+## Build de produção
+
+```bash
+npm run build
+```
+
+Os artefatos ficam em `dist/calcula/`. Publique o conteúdo dessa pasta no seu provedor de hospedagem estática.
+
+## Deploy
+
+A versão publicada está disponível em:
+
+**[https://calcula.sofiavcav.dev/](https://calcula.sofiavcav.dev/)**
+
+## Estrutura do projeto
+
+```
+src/
+  app/
+    app.ts      # Lógica e estado da aplicação
+    app.html    # Template principal
+    app.scss    # Estilos do componente raiz
+  styles.scss   # Design system global (tokens azuis, scrollbars)
+public/         # Favicon e assets estáticos
+```
+
+## Licença
+
+Consulte o arquivo `LICENSE` no repositório, se existir.
