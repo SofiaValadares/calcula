@@ -1,0 +1,75 @@
+:root {
+  --blue-50: #eff6ff;
+  --blue-100: #dbeafe;
+  --blue-200: #bfdbfe;
+  --blue-300: #93c5fd;
+  --blue-400: #60a5fa;
+  --blue-500: #3b82f6;
+  --blue-600: #2563eb;
+  --blue-700: #1d4ed8;
+  --blue-800: #1e40af;
+  --blue-900: #1e3a8a;
+  --blue-950: #172554;
+
+  --surface: #ffffff;
+  --surface-muted: var(--blue-50);
+  --border: var(--blue-200);
+  --text: var(--blue-950);
+  --text-muted: #475569;
+  --shadow: 0 10px 40px rgba(30, 64, 175, 0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: linear-gradient(160deg, var(--blue-50) 0%, var(--blue-100) 45%, #f8fafc 100%);
+  color: var(--text);
+  min-height: 100vh;
+  scrollbar-width: thin;
+  scrollbar-color: var(--blue-500) var(--blue-100);
+}
+
+.history-body,
+.split-layout > .panel:first-child {
+  scrollbar-width: thin;
+  scrollbar-color: var(--blue-500) var(--blue-100);
+}
+
+.history-body::-webkit-scrollbar,
+.split-layout > .panel:first-child::-webkit-scrollbar {
+  width: 9px;
+}
+
+.history-body::-webkit-scrollbar-track,
+.split-layout > .panel:first-child::-webkit-scrollbar-track {
+  background: var(--blue-100);
+  border-radius: 999px;
+  margin: 4px 0;
+}
+
+.history-body::-webkit-scrollbar-thumb,
+.split-layout > .panel:first-child::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--blue-400) 0%, var(--blue-600) 100%);
+  border-radius: 999px;
+  border: 2px solid var(--blue-100);
+  min-height: 2.5rem;
+}
+
+.history-body::-webkit-scrollbar-thumb:hover,
+.split-layout > .panel:first-child::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--blue-500) 0%, var(--blue-700) 100%);
+}
+
+.history-body::-webkit-scrollbar-thumb:active,
+.split-layout > .panel:first-child::-webkit-scrollbar-thumb:active {
+  background: var(--blue-800);
+}

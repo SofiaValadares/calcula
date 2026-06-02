@@ -1,0 +1,481 @@
+<main class="container">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">∑</span>
+      <div>
+        <h1>{{ title }}</h1>
+        <p>Calculadora e conversores em um só lugar</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Ferramentas">
+    @for (tab of tabs; track tab.id) {
+      <button type="button" [class.active]="activeTab === tab.id" (click)="setTab(tab.id)">
+        {{ tab.label }}
+      </button>
+    }
+  </nav>
+
+  @if (activeTab === 'calculadora') {
+    <section class="card split-layout">
+      <div class="panel calc-panel">
+        <h2>Calculadora</h2>
+        <input
+          class="display"
+          [(ngModel)]="calculatorInput"
+          aria-label="Display da calculadora"
+          readonly
+        />
+        <div class="actions">
+          <button type="button" class="btn-secondary" (click)="clearCalculator()">Limpar</button>
+          <button type="button" class="btn-secondary" (click)="removeLast()">Apagar</button>
+        </div>
+        <div class="calc-grid">
+          @for (button of calculatorButtons; track button) {
+            <button
+              type="button"
+              class="calc-key"
+              [class.calc-key--op]="['/', '*', '-', '+', '='].includes(button)"
+              (click)="pressCalculator(button)"
+            >
+              {{ button }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <aside class="panel history-panel">
+        <div class="history-header">
+          <h3>Histórico</h3>
+          <button type="button" class="btn-ghost" (click)="clearCalculatorHistory()">Limpar</button>
+        </div>
+        <div class="history-body">
+          @if (calculatorHistory.length === 0) {
+            <p class="empty-state">Nenhum cálculo ainda.</p>
+          } @else {
+            <ul class="history-list history-list--static">
+              @for (entry of calculatorHistory; track entry) {
+                <li class="history-item history-item--static">{{ entry }}</li>
+              }
+            </ul>
+          }
+        </div>
+      </aside>
+    </section>
+  }
+
+  @if (activeTab === 'medidas') {
+    <section class="card split-layout">
+      <div class="panel">
+        <h2>Conversão de medidas</h2>
+        <p class="hint">
+          Comprimento e volume na mesma lista. Entre categorias, usa equivalência cúbica (ex.: 1 m → 1000 L).
+        </p>
+
+        <div class="converter-row">
+          <label class="field">
+            <span>Valor</span>
+            <input
+              type="text"
+              inputmode="decimal"
+              class="input-numeric"
+              [(ngModel)]="unitValueStr"
+              (ngModelChange)="onUnitInputChange()"
+              (blur)="recordUnitHistory()"
+            />
+          </label>
+        </div>
+
+        <div class="converter-units">
+          <label class="field">
+            <span>De</span>
+            <select [(ngModel)]="unitFrom" (ngModelChange)="onUnitSelectChange()">
+              @for (unit of allUnits; track unit.id) {
+                <option [value]="unit.id">{{ unit.label }}</option>
+              }
+            </select>
+          </label>
+
+          <button type="button" class="btn-swap" (click)="swapUnits()" aria-label="Trocar unidades">
+            ⇄
+          </button>
+
+          <label class="field">
+            <span>Para</span>
+            <select [(ngModel)]="unitTo" (ngModelChange)="onUnitSelectChange()">
+              @for (unit of allUnits; track unit.id) {
+                <option [value]="unit.id">{{ unit.label }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <div class="live-result">
+          <span class="live-result__label">Resultado</span>
+          <p class="live-result__value">
+            {{ unitResult }} <strong>{{ unitTo }}</strong>
+          </p>
+        </div>
+      </div>
+
+      <aside class="panel history-panel">
+        <div class="history-header">
+          <h3>Histórico</h3>
+          <button type="button" class="btn-ghost" (click)="clearUnitHistory()">Limpar</button>
+        </div>
+        <div class="history-body">
+          @if (unitHistory.length === 0) {
+            <p class="empty-state">Nenhuma conversão ainda.</p>
+          } @else {
+            <p class="history-hint">Clique para restaurar</p>
+            <ul class="history-list">
+              @for (entry of unitHistory; track entry.id) {
+                <li>
+                  <button type="button" class="history-item" (click)="applyUnitHistory(entry)">
+                    {{ entry.label }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </aside>
+    </section>
+  }
+
+  @if (activeTab === 'porcentagem') {
+    <section class="card split-layout">
+      <div class="panel">
+        <h2>Porcentagem</h2>
+        <p class="hint">Clique em um número para editá-lo. Os demais campos são recalculados conforme a prioridade.</p>
+
+        <p class="percent-sentence" aria-label="Cálculo de porcentagem">
+          O valor
+          <input
+            type="text"
+            inputmode="decimal"
+            class="percent-box"
+            [class.percent-box--active]="percentActiveField === 'partial'"
+            [(ngModel)]="pctPartialStr"
+            (focus)="setPercentActive('partial')"
+            (ngModelChange)="onPercentFieldChange('partial')"
+            (blur)="recordPercentHistory()"
+            aria-label="Valor"
+          />
+          de
+          <input
+            type="text"
+            inputmode="decimal"
+            class="percent-box"
+            [class.percent-box--active]="percentActiveField === 'total'"
+            [(ngModel)]="pctTotalStr"
+            (focus)="setPercentActive('total')"
+            (ngModelChange)="onPercentFieldChange('total')"
+            (blur)="recordPercentHistory()"
+            aria-label="Total de unidades"
+          />
+          unidades equivale a
+          <input
+            type="text"
+            inputmode="decimal"
+            class="percent-box"
+            [class.percent-box--active]="percentActiveField === 'percent'"
+            [(ngModel)]="pctPercentStr"
+            (focus)="setPercentActive('percent')"
+            (ngModelChange)="onPercentFieldChange('percent')"
+            (blur)="recordPercentHistory()"
+            aria-label="Percentual"
+          />
+          %
+        </p>
+
+        <section class="settings-section" aria-labelledby="percent-settings-title">
+          <h3 id="percent-settings-title">Configurações</h3>
+          <p class="hint settings-section__hint">
+            Escolha o que cada campo recalcula quando você o editar na frase acima.
+          </p>
+          @for (source of percentFields; track source) {
+            <div class="settings-row">
+              <span class="settings-row__label">Ao alterar {{ percentFieldLabel(source) }}</span>
+              <div class="settings-row__options">
+                @for (target of percentTargetOptions(source); track target) {
+                  <button
+                    type="button"
+                    [class.active]="percentPriorities[source] === target"
+                    (click)="setPercentPriority(source, target)"
+                  >
+                    {{ percentFieldLabel(target) }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </section>
+      </div>
+
+      <aside class="panel history-panel">
+        <div class="history-header">
+          <h3>Histórico</h3>
+          <button type="button" class="btn-ghost" (click)="clearPercentHistory()">Limpar</button>
+        </div>
+        <div class="history-body">
+          @if (percentHistory.length === 0) {
+            <p class="empty-state">Nenhum cálculo ainda.</p>
+          } @else {
+            <p class="history-hint">Clique para restaurar</p>
+            <ul class="history-list">
+              @for (entry of percentHistory; track entry.id) {
+                <li>
+                  <button type="button" class="history-item" (click)="applyPercentHistory(entry)">
+                    {{ entry.label }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </aside>
+    </section>
+  }
+
+  @if (activeTab === 'pixels') {
+    <section class="card split-layout">
+      <div class="panel">
+        <h2>Unidades visuais</h2>
+        <p class="hint">
+          <strong>DPI é necessário</strong> para converter entre tamanho físico (cm, mm, polegadas) e pixels:
+          cada tela ou impressora tem densidade diferente. REM e EM usam o tamanho base da fonte, não o DPI.
+        </p>
+
+        <div class="converter-row design-input-row">
+          <label class="field">
+            <span>Valor</span>
+            <input
+              type="text"
+              inputmode="decimal"
+              class="input-numeric"
+              [(ngModel)]="designValueStr"
+              (blur)="recordDesignHistory()"
+            />
+          </label>
+          <label class="field">
+            <span>Unidade de entrada</span>
+            <select [(ngModel)]="designUnit" (ngModelChange)="recordDesignHistory()">
+              @for (unit of designUnits; track unit.id) {
+                <option [value]="unit.id">{{ unit.label }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <div class="results-grid design-results">
+          @for (unit of designUnits; track unit.id) {
+            <div class="result-chip" [class.result-chip--muted]="unit.needsDpi && dpiValue <= 0">
+              <span>{{ unit.label }}</span>
+              {{ designResult(unit.id) }}
+            </div>
+          }
+        </div>
+
+        <button
+        type="button"
+        class="btn-density-toggle"
+        (click)="toggleDesignDensity()"
+        [attr.aria-expanded]="designDensityOpen"
+        aria-controls="design-density-panel"
+      >
+        {{ designDensityOpen ? 'Ocultar configurações de densidade' : 'Configurações de densidade' }}
+      </button>
+
+      @if (designDensityOpen) {
+        <section
+          id="design-density-panel"
+          class="settings-section density-panel"
+          aria-labelledby="design-dpi-title"
+        >
+          <h3 id="design-dpi-title">Densidade (DPI)</h3>
+          <p class="hint density-panel__intro">
+            DPI = pontos por polegada. Define a ligação entre tamanho físico (cm, mm, in) e pixels na tela ou na impressão.
+          </p>
+
+          <div class="row two">
+            <label class="field">
+              <span>DPI personalizado</span>
+              <input type="number" min="1" [(ngModel)]="dpiValue" />
+            </label>
+            <label class="field">
+              <span>Fonte base (px)</span>
+              <input type="number" min="1" [(ngModel)]="rootFontPx" />
+            </label>
+          </div>
+
+          <p class="density-help">
+            <strong>DPI personalizado:</strong>
+            use quando souber a densidade exata do dispositivo ou do export (ex.: 120, 160, 320 no Android).
+            Se não souber, escolha um atalho abaixo.
+          </p>
+          <p class="density-help">
+            <strong>Fonte base (px):</strong>
+            tamanho do <code>html</code> em pixels (geralmente 16). 1 REM e 1 EM equivalem a esse valor no elemento raiz.
+          </p>
+
+          <p class="density-presets-title">Atalhos rápidos</p>
+          <div class="dpi-presets">
+            @for (preset of dpiPresets; track preset.value) {
+              <button
+                type="button"
+                [class.active]="dpiValue === preset.value"
+                (click)="setDpiPreset(preset.value)"
+              >
+                {{ preset.label }} — {{ preset.title }}
+              </button>
+            }
+          </div>
+
+          <ul class="density-explainer">
+            @for (preset of dpiPresets; track preset.value) {
+              <li>
+                <strong>{{ preset.label }} DPI — {{ preset.title }}</strong>
+                <p>{{ preset.description }}</p>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+      </div>
+
+      <aside class="panel history-panel">
+        <div class="history-header">
+          <h3>Histórico</h3>
+          <button type="button" class="btn-ghost" (click)="clearDesignHistory()">Limpar</button>
+        </div>
+        <div class="history-body">
+          @if (designHistory.length === 0) {
+            <p class="empty-state">Nenhuma conversão ainda.</p>
+          } @else {
+            <p class="history-hint">Clique para restaurar</p>
+            <ul class="history-list">
+              @for (entry of designHistory; track entry.id) {
+                <li>
+                  <button type="button" class="history-item" (click)="applyDesignHistory(entry)">
+                    {{ entry.label }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </aside>
+    </section>
+  }
+
+  @if (activeTab === 'bases') {
+    <section class="card split-layout">
+      <div class="panel">
+        <h2>Bases numéricas</h2>
+        <p class="hint">
+          Base de origem de {{ numeralMinBase }} a {{ numeralMaxBase }}. Use letras A–Z para bases acima de 10 (ex.: F na base 16).
+        </p>
+        <div class="row two">
+          <label class="field">
+            <span>Valor de entrada</span>
+            <input [(ngModel)]="numeralInput" (blur)="recordNumeralHistory()" spellcheck="false" />
+          </label>
+          <label class="field" [class.field--error]="numeralFromBaseInvalid">
+            <span>Base de origem</span>
+            <input
+              type="number"
+              [min]="numeralMinBase"
+              [max]="numeralMaxBase"
+              [(ngModel)]="numeralFromBase"
+              (ngModelChange)="onNumeralFromBaseChange()"
+              [class.input-error]="numeralFromBaseInvalid"
+              [attr.aria-invalid]="numeralFromBaseInvalid"
+              [attr.aria-describedby]="numeralFromBaseInvalid ? 'numeral-base-error' : null"
+            />
+            @if (numeralFromBaseError) {
+              <span id="numeral-base-error" class="field-error" role="alert">{{ numeralFromBaseError }}</span>
+            }
+          </label>
+        </div>
+
+        <div class="numeral-classic-section">
+          <span class="numeral-classic-section__title">Bases clássicas</span>
+          <div class="numeral-classic-presets">
+            @for (base of numeralClassicBases; track base) {
+              <button
+                type="button"
+                class="numeral-classic-btn"
+                [class.active]="numeralFromBase === base"
+                (click)="setNumeralFromBase(base)"
+              >
+                {{ numeralBaseLabel(base) }}
+                <small>({{ base }})</small>
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="numeral-results-header">
+          <h3>Resultados</h3>
+          <div class="numeral-add-base">
+            <input
+              type="number"
+              [min]="numeralMinBase"
+              [max]="numeralMaxBase"
+              [(ngModel)]="numeralNewBase"
+              aria-label="Nova base"
+            />
+            <button type="button" class="btn-secondary" (click)="addNumeralOutputBase()">
+              Adicionar base
+            </button>
+          </div>
+        </div>
+
+        <div class="results-grid numeral-results">
+          @for (base of numeralOutputBases; track base) {
+            <div class="result-chip result-chip--removable">
+              <div class="result-chip__head">
+                <span>{{ numeralBaseLabel(base) }} ({{ base }})</span>
+                <button
+                  type="button"
+                  class="btn-remove-base"
+                  (click)="removeNumeralOutputBase(base)"
+                  [disabled]="numeralOutputBases.length <= 1"
+                  [attr.aria-label]="'Remover base ' + base"
+                >
+                  ×
+                </button>
+              </div>
+              {{ numeralToBase(base) }}
+            </div>
+          }
+        </div>
+      </div>
+
+      <aside class="panel history-panel">
+        <div class="history-header">
+          <h3>Histórico</h3>
+          <button type="button" class="btn-ghost" (click)="clearNumeralHistory()">Limpar</button>
+        </div>
+        <div class="history-body">
+          @if (numeralHistory.length === 0) {
+            <p class="empty-state">Nenhuma conversão ainda.</p>
+          } @else {
+            <p class="history-hint">Clique para restaurar</p>
+            <ul class="history-list">
+              @for (entry of numeralHistory; track entry.id) {
+                <li>
+                  <button type="button" class="history-item" (click)="applyNumeralHistory(entry)">
+                    {{ entry.label }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </aside>
+    </section>
+  }
+</main>
